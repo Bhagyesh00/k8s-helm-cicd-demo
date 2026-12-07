@@ -1,0 +1,7 @@
+target/
+*.kubeconfig
+kubeconfig
+.env
+.idea/
+.vscode/
+*.iml

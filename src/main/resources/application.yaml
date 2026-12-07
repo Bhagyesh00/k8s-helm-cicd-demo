@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: hello-api
+
+app:
+  # In Kubernetes the GREETING env var comes from the ConfigMap
+  greeting: ${GREETING:Hello from hello-api}
+  # Filled in by Maven resource filtering
+  version: "@project.version@"
