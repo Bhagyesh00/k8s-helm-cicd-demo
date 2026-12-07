@@ -1,0 +1,13 @@
+target/
+.git/
+.github/
+.idea/
+.vscode/
+charts/
+monitoring/
+docs/
+*.md
+compose.yaml
+Makefile
+Dockerfile
+.dockerignore
