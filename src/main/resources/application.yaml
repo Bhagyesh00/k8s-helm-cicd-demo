@@ -7,3 +7,13 @@ app:
   greeting: ${GREETING:Hello from hello-api}
   # Filled in by Maven resource filtering
   version: "@project.version@"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true   # adds /actuator/health/liveness and /actuator/health/readiness
