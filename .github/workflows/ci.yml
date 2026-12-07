@@ -61,3 +61,37 @@ jobs:
       - name: Push image
         if: github.event_name == 'push'
         run: docker push ${{ env.IMAGE }}:${{ github.sha }}
+
+  helm-kind:
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - name: Helm lint
+        run: helm lint charts/hello-api
+      - name: Create kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: hello-ci
+      - name: Build the image and load it into kind
+        run: |
+          docker build -t hello-api:ci .
+          kind load docker-image hello-api:ci --name hello-ci
+      - name: Install the chart and wait for ready pods
+        run: |
+          helm install hello charts/hello-api \
+            --set image.repository=hello-api --set image.tag=ci \
+            --set ingress.enabled=false \
+            --wait --timeout 5m
+          kubectl get pods -o wide
+      - name: Smoke test from inside the cluster
+        run: |
+          kubectl run smoke --rm -i --restart=Never --image=curlimages/curl:latest -- \
+            curl -sf http://hello-hello-api/hello
+      - name: Show pod state on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs -l app.kubernetes.io/name=hello-api --tail=50
