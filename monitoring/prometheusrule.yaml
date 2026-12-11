@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hello-api
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: hello-api
+      rules:
+        - alert: HelloApiPodRestarting
+          # pod filter: other apps may also name their container "app"
+          expr: increase(kube_pod_container_status_restarts_total{container="app", pod=~".*hello-api.*"}[15m]) > 2
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "hello-api pod {{ $labels.pod }} restarted more than 2 times in 15 minutes"

@@ -1,0 +1,50 @@
+# Small install for a local kind or k3d cluster. Not for production.
+alertmanager:
+  enabled: false          # the alert rule still shows in the Prometheus UI
+
+nodeExporter:
+  enabled: false          # saves memory on a laptop cluster
+
+# kind and k3d do not expose these control plane endpoints
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Pick up ServiceMonitors and rules from any namespace, not only this release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 800Mi
+
+grafana:
+  adminPassword: admin    # local demo only, never reuse this
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 512Mi       # 256Mi was OOMKilled at startup (CrashLoopBackOff)
+  sidecar:
+    datasources:
+      alertmanager:
+        enabled: false           # Alertmanager is off, so no data source for it
+    dashboards:
+      enabled: true
+      label: grafana_dashboard   # a ConfigMap with this label becomes a dashboard
+      searchNamespace: ALL
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc.cluster.local:3100
