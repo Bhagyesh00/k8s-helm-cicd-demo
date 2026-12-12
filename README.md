@@ -148,4 +148,6 @@ Not tested: a GitHub Actions run (the workflow has not run yet), the alert firin
 
 ## What I learned
 
-<!-- Owner: write 3 short points in your own words before you push. -->
+- `helm upgrade --set` without `--reuse-values` puts every other value back to the chart default. Here it reset the image tag, and the new pods went to ImagePullBackOff.
+- A read-only root filesystem needs a writable volume wherever the app writes. Loki crashed until it got an emptyDir at `/var/loki`. A StatefulSet does not replace a crashing pod after a template change, so the pod has to be deleted once by hand.
+- Memory limits need a real test: Grafana was OOMKilled at 256Mi and runs at 512Mi. Dashboards need the same care: a rate over zero errors is "No data", and `or vector(0)` turns it into 0.
